@@ -1,0 +1,57 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261201164240
+Username: HOME\NATO
+RunAs User: HOME\NATO
+Configuration Name: 
+Machine: HOME (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 19200
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is protocol.txt
+PS C:\Users\NATO> ipconfig /all
+   DHCP Server . . . . . . . . . . . : 192.168.0.1
+   DHCPv6 IAID . . . . . . . . . . . : 70020545
+   DHCPv6 Client DUID. . . . . . . . : 00-01-00-01-2F-F8-BE-17-2C-6D-C1-F3-54-71
+   DNS Servers . . . . . . . . . . . : 192.168.0.1
+   NetBIOS over Tcpip. . . . . . . . : Enabled
+
+Ethernet adapter Підключення через мережу Bluetooth:
+
+   Media State . . . . . . . . . . . : Media disconnected
+   Connection-specific DNS Suffix  . :
+   Description . . . . . . . . . . . : Bluetooth Device (Personal Area Network)
+   Physical Address. . . . . . . . . : 2C-6D-C1-F3-54-75
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Autoconfiguration Enabled . . . . : Yes
+PS C:\Users\NATO> arp -a
+
+PS C:\Users\NATO> arp -d 192.168.0.119
+
+PS C:\Users\NATO> ping -n 4 192.168.0.119
+
+PS C:\Users\NATO> arp -a
+
+PS C:\Users\NATO> ping -n 2 192.168.0.119
+
+PS C:\Users\NATO> arp -a
+
+PS C:\Users\NATO> ping -n 2 192.168.0.250
+
+PS C:\Users\NATO> arp -a
+
+PS C:\Users\NATO> whoami; Get-Date
+
+
+1 грудня 2026 р. 17:22:00
+
+
+PS C:\Users\NATO> Get-History | Out-File history2.txt
