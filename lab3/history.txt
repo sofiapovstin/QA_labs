@@ -1,0 +1,34 @@
+    1  2026-12-02 14:24:47 pgrep -a dhcpd
+    2  2026-12-02 14:25:16 echo "Виконавець: Повстін Софія, група ІП-34 | ЛР3 DHCP" && whoami && date
+    3  2026-12-02 14:25:24 ifconfig
+    4  2026-12-02 14:27:07 export HISTTIMEFORMAT="%F %T "
+    5  2026-12-02 14:27:29 echo "Виконавець: Повстін Софія, група ІП-34 | ЛР3 DHCP" && whoami && date
+    6  2026-12-02 14:27:52 sudo sed -i 's/^INTERFACESv4=.*/INTERFACESv4="eth0"/' /etc/default/isc-dhcp-server
+    7  2026-12-02 14:28:02 grep INTERFACESv4 /etc/default/isc-dhcp-server
+    8  2026-12-02 14:28:12 sudo cp /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.bak
+    9  2026-12-02 14:28:22 sudo tee /etc/dhcp/dhcpd.conf > /dev/null << 'EOF'
+default-lease-time 600;
+max-lease-time 7200;
+option subnet-mask 255.255.255.0;
+option broadcast-address 192.168.0.255;
+option routers 192.168.0.1;
+option domain-name-servers 192.168.0.1, 8.8.8.8;
+option domain-name "mydomain.example";
+
+subnet 192.168.0.0 netmask 255.255.255.0 {
+  range 192.168.0.200 192.168.0.220;
+}
+EOF
+
+   10  2026-12-02 14:28:31 sudo dhcpd -t
+   11  2026-12-02 14:30:18 sudo touch /var/lib/dhcp/dhcpd.leases
+   12  2026-12-02 14:30:41 sudo chmod 664 /var/lib/dhcp/dhcpd.leases
+   13  2026-12-02 14:30:49 sudo systemctl restart isc-dhcp-server
+   14  2026-12-02 14:30:59 sudo systemctl status isc-dhcp-server --no-pager
+   15  2026-12-02 14:33:31 sudo dhclient -r eth0
+   16  2026-12-02 14:33:40 sudo dhclient -v eth0
+   17  2026-12-02 14:39:22 sudo systemctl stop isc-dhcp-server
+   18  2026-12-02 14:39:29 sudo chmod 777 /var/lib/dhcp/dhcpd.leases
+   19  2026-12-02 14:39:36 sudo dhcpd -d -f
+   20  2026-12-02 14:50:28 cat /var/lib/dhcp/dhcpd.leases
+   21  2026-12-02 14:51:03 whoami && date && history > history.txt && tail -n 15 history.txt
