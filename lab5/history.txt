@@ -1,0 +1,118 @@
+    1  pgrep -a dhcpd
+    2  echo "Виконавець: Повстін Софія, група ІП-34 | ЛР3 DHCP" && whoami && date
+    3  ifconfig
+    4  export HISTTIMEFORMAT="%F %T "
+    5  echo "Виконавець: Повстін Софія, група ІП-34 | ЛР3 DHCP" && whoami && date
+    6  sudo sed -i 's/^INTERFACESv4=.*/INTERFACESv4="eth0"/' /etc/default/isc-dhcp-server
+    7  grep INTERFACESv4 /etc/default/isc-dhcp-server
+    8  sudo cp /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.bak
+    9  sudo tee /etc/dhcp/dhcpd.conf > /dev/null << 'EOF'
+   10  default-lease-time 600;
+   11  max-lease-time 7200;
+   12  option subnet-mask 255.255.255.0;
+   13  option broadcast-address 192.168.0.255;
+   14  option routers 192.168.0.1;
+   15  option domain-name-servers 192.168.0.1, 8.8.8.8;
+   16  option domain-name "mydomain.example";
+   17  subnet 192.168.0.0 netmask 255.255.255.0 {
+   18    range 192.168.0.200 192.168.0.220;
+   19  }
+   20  EOF
+   21  sudo dhcpd -t
+   22  sudo touch /var/lib/dhcp/dhcpd.leases
+   23  sudo chmod 664 /var/lib/dhcp/dhcpd.leases
+   24  sudo systemctl restart isc-dhcp-server
+   25  sudo systemctl status isc-dhcp-server --no-pager
+   26  sudo dhclient -r eth0
+   27  sudo dhclient -v eth0
+   28  sudo systemctl stop isc-dhcp-server
+   29  sudo chmod 777 /var/lib/dhcp/dhcpd.leases
+   30  sudo dhcpd -d -f
+   31  cat /var/lib/dhcp/dhcpd.leases
+   32  whoami && date && history > history.txt && tail -n 15 history.txt
+   33  echo "Виконавець: Повстін Софія, група ІП-34 | ЛР4 DNS & NAT" && whoami && date
+   34  sudo mkdir -p /etc/netns/pc2
+   35  sudo ip netns add pc2
+   36  sudo ip link add veth-pc1 type veth peer name veth-pc2
+   37  sudo ip link set veth-pc2 netns pc2
+   38  sudo ip addr add 10.0.0.1/24 dev veth-pc1
+   39  sudo ip link set veth-pc1 up
+   40  sudo ip netns exec pc2 ip link set lo up
+   41  ip -br addr show veth-pc1 && sudo ip netns exec pc2 ip -br link
+   42  sudo ip netns exec pc2 ip link set veth-pc2 up
+   43  ip -br addr show veth-pc1 && sudo ip netns exec pc2 ip -br link
+   44  sudo sed -i 's/^INTERFACESv4=.*/INTERFACESv4="veth-pc1"/' /etc/default/isc-dhcp-server
+   45  sudo tee /etc/dhcp/dhcpd.conf > /dev/null << 'EOF'
+   46  default-lease-time 600;
+   47  max-lease-time 7200;
+   48  option subnet-mask 255.255.255.0;
+   49  option broadcast-address 10.0.0.255;
+   50  option routers 10.0.0.1;
+   51  option domain-name-servers 192.168.0.1, 8.8.8.8;
+   52  option domain-name "mydomain.example";
+   53  subnet 10.0.0.0 netmask 255.255.255.0 {
+   54    range 10.0.0.10 10.0.0.20;
+   55  }
+   56  EOF
+   57  sudo dhcpd -t
+   58  sudo systemctl restart isc-dhcp-server
+   59  sudo systemctl status isc-dhcp-server --no-pager
+   60  sudo iptables --table nat --list
+   61  sudo apt update && sudo apt install -y iptables tcpdump
+   62  sudo iptables --table nat --list
+   63  sudo iptables -P FORWARD ACCEPT
+   64  sudo sysctl -w net.ipv4.ip_forward=1
+   65  sudo iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -o eth0 -j MASQUERADE
+   66  sudo iptables-save | sudo tee /etc/iptables.rules > /dev/null
+   67  sudo iptables -t nat -L -v -n
+   68  sudo ip netns exec pc2 dhclient -v veth-pc2
+   69  sudo ip netns exec pc2 ip -4 addr show veth-pc2
+   70  sudo ip netns exec pc2 route -n
+   71  printf "nameserver 192.168.0.1\nnameserver 8.8.8.8\n" | sudo tee /etc/netns/pc2/resolv.conf
+   72  sudo ip netns exec pc2 cat /etc/resolv.conf
+   73  sudo tcpdump -i veth-pc1 -w ~/lab4_internal_veth.pcapng &
+   74  PID1=$!
+   75  echo "PID1=$PID1"
+   76  sudo tcpdump -i eth0 host 8.8.8.8 or icmp or port 53 -w ~/lab4_external_nat.pcapng &
+   77  PID2=$!
+   78  sleep 1
+   79  sudo ip netns exec pc2 ping -c 4 google.com
+   80  sleep 1
+   81  sudo kill $PID1 $PID2
+   82  sudo iptables -t nat -L POSTROUTING -v -n
+   83  sudo -v
+   84  sudo kill -9 1410 2>/dev/null
+   85  sudo tcpdump -i eth0 icmp or port 53 -w ~/lab4_external_nat.pcapng &
+   86  PID2=$!
+   87  sleep 1
+   88  sudo ip netns exec pc2 ping -c 4 google.com
+   89  sudo kill -INT $PID2
+   90  cp ~/lab4_internal_veth.pcapng ~/lab4_external_nat.pcapng /mnt/c/Users/NATO/Desktop/
+   91  ls -lh /mnt/c/Users/NATO/Desktop/lab4_*.pcapng
+   92  sudo iptables -t nat -L POSTROUTING -v -n
+   93  cp ~/lab4_internal_veth.pcapng ~/lab4_external_nat.pcapng /mnt/c/Users/NATO/
+   94  ls -lh /mnt/c/Users/NATO/lab4_*.pcapng
+   95  ping -c 2 10.0.0.10
+   96  sudo ip netns exec pc2 ping -c 2 10.0.0.1
+   97  sudo ip netns exec pc2 ip neigh show
+   98  ping -c 2 google.com
+   99  route -n
+  100  sudo ip netns exec pc2 route -n
+  101  sudo ip netns exec pc2 ping -c 2 8.8.8.8
+  102  sudo sysctl -w net.ipv4.ip_forward=0
+  103  sudo ip netns exec pc2 ping -c 2 10.0.0.1
+  104  sudo ip netns exec pc2 ping -c 2 8.8.8.8
+  105  sudo sysctl -w net.ipv4.ip_forward=1
+  106  sudo ip netns exec pc2 ping -c 2 8.8.8.8
+  107  whoami && date && history > ~/history_lab4.txt && tail -n 25 ~/history_lab4.txt
+  108  iperf -s -u
+  109  cd ~/lab4_iperf && ls -la && which iperf gnuplot
+  110  export HISTTIMEFORMAT="%F %T "
+  111  history | tail -n 25
+  112  iperf -c 127.0.0.1 -i 1 -t 20 -b 2G -l 65000 -u
+  113  free -h
+  114  cd ~/lab4_iperf
+  115  nice -n 19 iperf -c 127.0.0.1 -i 1 -t 15 -b 3G -l 1000 -u
+  116  whoami && date && history > history.txt && tail -n 20 history.txt
+  117  nice -n 19 iperf -c 127.0.0.1 -i 1 -t 10 -b 10G -l 65000 -u
+  118  rm -f ~/lab4_iperf/history.txt && cd ~ && whoami && date && history -a && history > ~/history.txt && tail -n 20 ~/history.txt
