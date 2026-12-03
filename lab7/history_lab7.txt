@@ -1,0 +1,297 @@
+    1  2026-12-02 14:24:47 pgrep -a dhcpd
+    2  2026-12-02 14:25:16 echo "Виконавець: Повстін Софія, група ІП-34 | ЛР3 DHCP" && whoami && date
+    3  2026-12-02 14:25:24 ifconfig
+    4  2026-12-02 14:27:07 export HISTTIMEFORMAT="%F %T "
+    5  2026-12-02 14:27:29 echo "Виконавець: Повстін Софія, група ІП-34 | ЛР3 DHCP" && whoami && date
+    6  2026-12-02 14:27:52 sudo sed -i 's/^INTERFACESv4=.*/INTERFACESv4="eth0"/' /etc/default/isc-dhcp-server
+    7  2026-12-02 14:28:02 grep INTERFACESv4 /etc/default/isc-dhcp-server
+    8  2026-12-02 14:28:12 sudo cp /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.bak
+    9  2026-12-02 14:28:22 sudo tee /etc/dhcp/dhcpd.conf > /dev/null << 'EOF'
+   10  2026-12-03 19:40:51 default-lease-time 600;
+   11  2026-12-03 19:40:51 max-lease-time 7200;
+   12  2026-12-03 19:40:51 option subnet-mask 255.255.255.0;
+   13  2026-12-03 19:40:51 option broadcast-address 192.168.0.255;
+   14  2026-12-03 19:40:51 option routers 192.168.0.1;
+   15  2026-12-03 19:40:51 option domain-name-servers 192.168.0.1, 8.8.8.8;
+   16  2026-12-03 19:40:51 option domain-name "mydomain.example";
+   17  2026-12-03 19:40:51 subnet 192.168.0.0 netmask 255.255.255.0 {
+   18  2026-12-03 19:40:51   range 192.168.0.200 192.168.0.220;
+   19  2026-12-03 19:40:51 }
+   20  2026-12-03 19:40:51 EOF
+   21  2026-12-02 14:28:31 sudo dhcpd -t
+   22  2026-12-02 14:30:18 sudo touch /var/lib/dhcp/dhcpd.leases
+   23  2026-12-02 14:30:41 sudo chmod 664 /var/lib/dhcp/dhcpd.leases
+   24  2026-12-02 14:30:49 sudo systemctl restart isc-dhcp-server
+   25  2026-12-02 14:30:59 sudo systemctl status isc-dhcp-server --no-pager
+   26  2026-12-02 14:33:31 sudo dhclient -r eth0
+   27  2026-12-02 14:33:40 sudo dhclient -v eth0
+   28  2026-12-02 14:39:22 sudo systemctl stop isc-dhcp-server
+   29  2026-12-02 14:39:29 sudo chmod 777 /var/lib/dhcp/dhcpd.leases
+   30  2026-12-02 14:39:36 sudo dhcpd -d -f
+   31  2026-12-02 14:50:28 cat /var/lib/dhcp/dhcpd.leases
+   32  2026-12-02 14:51:03 whoami && date && history > history.txt && tail -n 15 history.txt
+   33  2026-12-03 19:40:51 echo "Виконавець: Повстін Софія, група ІП-34 | ЛР4 DNS & NAT" && whoami && date
+   34  2026-12-03 19:40:51 sudo mkdir -p /etc/netns/pc2
+   35  2026-12-03 19:40:51 sudo ip netns add pc2
+   36  2026-12-03 19:40:51 sudo ip link add veth-pc1 type veth peer name veth-pc2
+   37  2026-12-03 19:40:51 sudo ip link set veth-pc2 netns pc2
+   38  2026-12-03 19:40:51 sudo ip addr add 10.0.0.1/24 dev veth-pc1
+   39  2026-12-03 19:40:51 sudo ip link set veth-pc1 up
+   40  2026-12-03 19:40:51 sudo ip netns exec pc2 ip link set lo up
+   41  2026-12-03 19:40:51 ip -br addr show veth-pc1 && sudo ip netns exec pc2 ip -br link
+   42  2026-12-03 19:40:51 sudo ip netns exec pc2 ip link set veth-pc2 up
+   43  2026-12-03 19:40:51 ip -br addr show veth-pc1 && sudo ip netns exec pc2 ip -br link
+   44  2026-12-03 19:40:51 sudo sed -i 's/^INTERFACESv4=.*/INTERFACESv4="veth-pc1"/' /etc/default/isc-dhcp-server
+   45  2026-12-03 19:40:51 sudo tee /etc/dhcp/dhcpd.conf > /dev/null << 'EOF'
+   46  2026-12-03 19:40:51 default-lease-time 600;
+   47  2026-12-03 19:40:51 max-lease-time 7200;
+   48  2026-12-03 19:40:51 option subnet-mask 255.255.255.0;
+   49  2026-12-03 19:40:51 option broadcast-address 10.0.0.255;
+   50  2026-12-03 19:40:51 option routers 10.0.0.1;
+   51  2026-12-03 19:40:51 option domain-name-servers 192.168.0.1, 8.8.8.8;
+   52  2026-12-03 19:40:51 option domain-name "mydomain.example";
+   53  2026-12-03 19:40:51 subnet 10.0.0.0 netmask 255.255.255.0 {
+   54  2026-12-03 19:40:51   range 10.0.0.10 10.0.0.20;
+   55  2026-12-03 19:40:51 }
+   56  2026-12-03 19:40:51 EOF
+   57  2026-12-03 19:40:51 sudo dhcpd -t
+   58  2026-12-03 19:40:51 sudo systemctl restart isc-dhcp-server
+   59  2026-12-03 19:40:51 sudo systemctl status isc-dhcp-server --no-pager
+   60  2026-12-03 19:40:51 sudo iptables --table nat --list
+   61  2026-12-03 19:40:51 sudo apt update && sudo apt install -y iptables tcpdump
+   62  2026-12-03 19:40:51 sudo iptables --table nat --list
+   63  2026-12-03 19:40:51 sudo iptables -P FORWARD ACCEPT
+   64  2026-12-03 19:40:51 sudo sysctl -w net.ipv4.ip_forward=1
+   65  2026-12-03 19:40:51 sudo iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -o eth0 -j MASQUERADE
+   66  2026-12-03 19:40:51 sudo iptables-save | sudo tee /etc/iptables.rules > /dev/null
+   67  2026-12-03 19:40:51 sudo iptables -t nat -L -v -n
+   68  2026-12-03 19:40:51 sudo ip netns exec pc2 dhclient -v veth-pc2
+   69  2026-12-03 19:40:51 sudo ip netns exec pc2 ip -4 addr show veth-pc2
+   70  2026-12-03 19:40:51 sudo ip netns exec pc2 route -n
+   71  2026-12-03 19:40:51 printf "nameserver 192.168.0.1\nnameserver 8.8.8.8\n" | sudo tee /etc/netns/pc2/resolv.conf
+   72  2026-12-03 19:40:51 sudo ip netns exec pc2 cat /etc/resolv.conf
+   73  2026-12-03 19:40:51 sudo tcpdump -i veth-pc1 -w ~/lab4_internal_veth.pcapng &
+   74  2026-12-03 19:40:51 PID1=$!
+   75  2026-12-03 19:40:51 echo "PID1=$PID1"
+   76  2026-12-03 19:40:51 sudo tcpdump -i eth0 host 8.8.8.8 or icmp or port 53 -w ~/lab4_external_nat.pcapng &
+   77  2026-12-03 19:40:51 PID2=$!
+   78  2026-12-03 19:40:51 sleep 1
+   79  2026-12-03 19:40:51 sudo ip netns exec pc2 ping -c 4 google.com
+   80  2026-12-03 19:40:51 sleep 1
+   81  2026-12-03 19:40:51 sudo kill $PID1 $PID2
+   82  2026-12-03 19:40:51 sudo iptables -t nat -L POSTROUTING -v -n
+   83  2026-12-03 19:40:51 sudo -v
+   84  2026-12-03 19:40:51 sudo kill -9 1410 2>/dev/null
+   85  2026-12-03 19:40:51 sudo tcpdump -i eth0 icmp or port 53 -w ~/lab4_external_nat.pcapng &
+   86  2026-12-03 19:40:51 PID2=$!
+   87  2026-12-03 19:40:51 sleep 1
+   88  2026-12-03 19:40:51 sudo ip netns exec pc2 ping -c 4 google.com
+   89  2026-12-03 19:40:51 sudo kill -INT $PID2
+   90  2026-12-03 19:40:51 cp ~/lab4_internal_veth.pcapng ~/lab4_external_nat.pcapng /mnt/c/Users/NATO/Desktop/
+   91  2026-12-03 19:40:51 ls -lh /mnt/c/Users/NATO/Desktop/lab4_*.pcapng
+   92  2026-12-03 19:40:51 sudo iptables -t nat -L POSTROUTING -v -n
+   93  2026-12-03 19:40:51 cp ~/lab4_internal_veth.pcapng ~/lab4_external_nat.pcapng /mnt/c/Users/NATO/
+   94  2026-12-03 19:40:51 ls -lh /mnt/c/Users/NATO/lab4_*.pcapng
+   95  2026-12-03 19:40:51 ping -c 2 10.0.0.10
+   96  2026-12-03 19:40:51 sudo ip netns exec pc2 ping -c 2 10.0.0.1
+   97  2026-12-03 19:40:51 sudo ip netns exec pc2 ip neigh show
+   98  2026-12-03 19:40:51 ping -c 2 google.com
+   99  2026-12-03 19:40:51 route -n
+  100  2026-12-03 19:40:51 sudo ip netns exec pc2 route -n
+  101  2026-12-03 19:40:51 sudo ip netns exec pc2 ping -c 2 8.8.8.8
+  102  2026-12-03 19:40:51 sudo sysctl -w net.ipv4.ip_forward=0
+  103  2026-12-03 19:40:51 sudo ip netns exec pc2 ping -c 2 10.0.0.1
+  104  2026-12-03 19:40:51 sudo ip netns exec pc2 ping -c 2 8.8.8.8
+  105  2026-12-03 19:40:51 sudo sysctl -w net.ipv4.ip_forward=1
+  106  2026-12-03 19:40:51 sudo ip netns exec pc2 ping -c 2 8.8.8.8
+  107  2026-12-03 19:40:51 whoami && date && history > ~/history_lab4.txt && tail -n 25 ~/history_lab4.txt
+  108  2026-12-03 19:40:51 iperf -s -u
+  109  2026-12-02 23:08:32 cd ~/lab4_iperf && ls -la && which iperf gnuplot
+  110  2026-12-02 23:08:42 export HISTTIMEFORMAT="%F %T "
+  111  2026-12-02 23:08:47 history | tail -n 25
+  112  2026-12-02 23:10:56 iperf -c 127.0.0.1 -i 1 -t 20 -b 2G -l 65000 -u
+  113  2026-12-03 19:40:51 free -h
+  114  2026-12-03 19:40:51 cd ~/lab4_iperf
+  115  2026-12-03 19:40:51 nice -n 19 iperf -c 127.0.0.1 -i 1 -t 15 -b 3G -l 1000 -u
+  116  2026-12-03 19:40:51 whoami && date && history > history.txt && tail -n 20 history.txt
+  117  2026-12-03 19:40:51 nice -n 19 iperf -c 127.0.0.1 -i 1 -t 10 -b 10G -l 65000 -u
+  118  2026-12-03 19:40:51 rm -f ~/lab4_iperf/history.txt && cd ~ && whoami && date && history -a && history > ~/history.txt && tail -n 20 ~/history.txt
+  119  2026-12-03 19:40:51 iperf -s -u
+  120  2026-12-03 17:03:10 mkdir -p ~/lab6_osi && cd ~/lab6_osi
+  121  2026-12-03 17:03:19 export HISTTIMEFORMAT="%F %T "
+  122  2026-12-03 17:03:56 echo "Повстін Софія ІП-34" && whoami && date
+  123  2026-12-03 17:04:11 sudo mkdir -p /etc/netns/pc2
+  124  2026-12-03 17:04:25 sudo ip netns add pc2 2>/dev/null || true
+  125  2026-12-03 17:04:32 sudo ip link add veth-pc1 type veth peer name veth-pc2
+  126  2026-12-03 17:04:38 sudo ip link set veth-pc2 netns pc2
+  127  2026-12-03 17:04:46 sudo ip addr add 10.0.0.1/24 dev veth-pc1
+  128  2026-12-03 17:04:54 sudo ip link set veth-pc1 up
+  129  2026-12-03 17:04:59 sudo ip netns exec pc2 ip link set lo up
+  130  2026-12-03 17:05:05 sudo ip netns exec pc2 ip link set veth-pc2 up
+  131  2026-12-03 17:05:21 sudo systemctl restart isc-dhcp-server
+  132  2026-12-03 17:05:28 sudo sysctl -w net.ipv4.ip_forward=1
+  133  2026-12-03 17:05:37 sudo iptables -P FORWARD ACCEPT
+  134  2026-12-03 17:05:48 sudo iptables -t nat -C POSTROUTING -s 10.0.0.0/24 -o eth0 -j MASQUERADE 2>/dev/null || sudo iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -o eth0 -j MASQUERADE
+  135  2026-12-03 17:07:43 ip -br addr show veth-pc1 && sudo ip netns exec pc2 ip -br link && sudo iptables -t nat -L POSTROUTING -v -n
+  136  2026-12-03 17:10:32 sudo systemctl stop isc-dhcp-server
+  137  2026-12-03 17:10:38 sudo truncate -s 0 /var/lib/dhcp/dhcpd.leases
+  138  2026-12-03 17:10:44 sudo systemctl start isc-dhcp-server
+  139  2026-12-03 17:11:07 sudo tcpdump -i veth-pc1 -w ~/lab6_osi/lab6_dhcp_arp.pcapng &
+  140  2026-12-03 17:11:18 sleep 1
+  141  2026-12-03 17:11:37 sudo ip netns exec pc2 dhclient -r veth-pc2 2>/dev/null || true
+  142  2026-12-03 17:11:46 sudo ip netns exec pc2 dhclient -v veth-pc2
+  143  2026-12-03 17:12:07 printf "nameserver 192.168.0.1\nnameserver 8.8.8.8\n" | sudo tee /etc/netns/pc2/resolv.conf
+  144  2026-12-03 17:13:10 sudo ip netns exec pc2 route -n
+  145  2026-12-03 17:13:29 ping -c 4 10.0.0.10
+  146  2026-12-03 17:13:46 sudo ip netns exec pc2 ip neigh show
+  147  2026-12-03 17:14:02 sleep 1
+  148  2026-12-03 17:14:11 sudo pkill -INT tcpdump
+  149  2026-12-03 17:38:58 sudo ip netns exec pc2 ip neigh flush all
+  150  2026-12-03 17:39:16 sudo tcpdump -i veth-pc1 -w ~/lab6_osi/lab6_http_session.pcapng &
+  151  2026-12-03 17:39:24 sleep 1
+  152  2026-12-03 17:39:37 sudo ip netns exec pc2 curl -v -s http://example.com | head -n 20
+  153  2026-12-03 17:39:44 sleep 1
+  154  2026-12-03 17:39:54 sudo pkill -INT tcpdump
+  155  2026-12-03 17:51:18 sudo tcpdump -i veth-pc1 -w ~/lab6_osi/lab6_https_session.pcapng &
+  156  2026-12-03 17:51:25 sleep 1
+  157  2026-12-03 17:51:32 sudo ip netns exec pc2 curl -s -I https://www.google.com | head -n 15
+  158  2026-12-03 17:51:39 sleep 1
+  159  2026-12-03 17:51:47 sudo pkill -INT tcpdump
+  160  2026-12-03 17:52:28 cd ~ && whoami && date && history -a && history > ~/history_lab6.txt && tail -n 25 ~/history_lab6.txt
+  161  2026-12-03 19:40:56 sudo apt update && sudo apt install -y iperf3
+  162  2026-12-03 19:54:09 echo "Повстін Софія ІП-34" && whoami && date
+  163  2026-12-03 19:55:07 mkdir -p ~/lab7_part1 && cd ~/lab7_part1
+  164  2026-12-03 19:55:14 python3 --version
+  165  2026-12-03 20:05:21 iperf3 -s
+  166  2026-12-03 21:29:43 sudo apt update && sudo apt install -y iperf3 openssh-server
+  167  2026-12-03 21:30:30 pip install -U pytest paramiko
+  168  2026-12-03 21:32:52 sudo apt update && sudo apt install -y python3-pytest python3-paramiko
+  169  2026-12-03 21:33:24 pytest --version && python3 -c "import paramiko; print('Paramiko OK:', paramiko.__version__)"
+  170  2026-12-03 21:34:33 sudo service ssh start
+  171  2026-12-03 21:34:46 whoami
+  172  2026-12-03 21:37:09 ssh $(whoami)@127.0.0.1 "echo SSH_OK"
+  173  2026-12-03 21:45:15 mkdir -p ~/lab7_part2 && cd ~/lab7_part2
+  174  2026-12-03 21:45:36 cp ~/lab7_part1/parser.py ~/lab7_part2/parser.py
+  175  2026-12-03 21:50:23 cat << 'EOF' > ~/lab7_part2/conftest.py
+import subprocess
+import time
+import paramiko
+import pytest
+
+SERVER_IP = '127.0.0.1'
+USERNAME = 'student'
+PASSWORD = '1234'
+
+
+@pytest.fixture(scope='function')
+def server():
+    """Setup: запускає iperf3-сервер по SSH. Teardown: закриває SSH-сесію."""
+    ssh = paramiko.SSHClient()
+    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    error_serv = ''
+
+    try:
+        ssh.connect(
+            hostname=SERVER_IP,
+            username=USERNAME,
+            password=PASSWORD,
+            timeout=5,
+        )
+        ssh.exec_command('iperf3 -s -1')
+        time.sleep(0.5)
+    except Exception as exc:
+        error_serv = str(exc)
+
+    yield error_serv
+
+    try:
+        ssh.exec_command('pkill -f "iperf3 -s"')
+    except Exception:
+        pass
+
+EOF
+
+  176  2026-12-03 21:51:52 cat << 'EOF' > ~/lab7_part2/iperf_test.py
+import parser
+
+
+class TestSuite:
+    def test_iperf3_client_connection(self, client):
+        stdout, error, error_serv = client
+        print('\n  > Received from fixture client is: {}'.format(stdout))
+
+        assert not error_serv, f'Помилка SSH/сервера: {error_serv}'
+        assert not error
+
+        intervals = parser.parser(stdout)
+        assert len(intervals) > 0, 'Не отримано інтервалів трафіку'
+
+        for value in intervals:
+            assert value['Transfer'] > 2 and value['Bitrate'] > 20
+EOF
+
+  177  2026-12-03 21:52:31 ls -la ~/lab7_part2
+  178  2026-12-03 21:53:16 pytest -s iperf_test.py
+  179  2026-12-03 21:54:55 cat << 'EOF' > ~/lab7_part2/conftest.py
+import subprocess
+import time
+import paramiko
+import pytest
+
+SERVER_IP = '127.0.0.1'
+USERNAME = 'student'
+PASSWORD = 'ВАШ_ПАРОЛЬ'
+
+
+@pytest.fixture(scope='function')
+def server():
+    """Setup: запускає iperf3-сервер по SSH. Teardown: закриває SSH-сесію."""
+    ssh = paramiko.SSHClient()
+    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    error_serv = ''
+
+    try:
+        ssh.connect(
+            hostname=SERVER_IP,
+            username=USERNAME,
+            password=PASSWORD,
+            timeout=5,
+        )
+        ssh.exec_command('iperf3 -s -1')
+        time.sleep(0.5)
+    except Exception as exc:
+        error_serv = str(exc)
+
+    yield error_serv
+
+    try:
+        ssh.exec_command('pkill -f "iperf3 -s"')
+    except Exception:
+        pass
+    ssh.close()
+
+
+@pytest.fixture(scope='function')
+def client(server):
+    """Запускає iperf3-клієнт через subprocess та повертає (stdout, stderr, error_serv)."""
+    process = subprocess.Popen(
+        ['iperf3', '-c', SERVER_IP],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    stdout, stderr = process.communicate()
+    return stdout, stderr, server
+EOF
+
+  180  2026-12-03 21:55:35 nano ~/lab7_part2/conftest.py
+  181  2026-12-03 21:56:21 pytest --fixtures iperf_test.py | grep -E "^client|^server"
+  182  2026-12-03 21:56:51 pytest -s iperf_test.py
+  183  2026-12-03 21:58:31 sed -i "s/\['iperf3', '-c', SERVER_IP\]/['iperf3', '-c', SERVER_IP, '-b', '10M']/" ~/lab7_part2/conftest.py
+  184  2026-12-03 21:58:39 pytest -s iperf_test.py
+  185  2026-12-03 22:00:12 sed -i "s/\['iperf3', '-c', SERVER_IP, '-b', '10M'\]/['iperf3', '-c', SERVER_IP]/" ~/lab7_part2/conftest.py
+  186  2026-12-03 22:00:49 sed -i "s/ssh.exec_command('iperf3 -s -1')/# ssh.exec_command('iperf3 -s -1')/" ~/lab7_part2/conftest.py
+  187  2026-12-03 22:00:55 pytest -s iperf_test.py
+  188  2026-12-03 22:05:31 export HISTTIMEFORMAT="%F %T "
+  189  2026-12-03 22:05:51 echo "Виконала: Повстін Софія" && whoami && date
+  190  2026-12-03 22:06:32 history > ~/history_lab7.txt && tail -n 25 ~/history_lab7.txt
